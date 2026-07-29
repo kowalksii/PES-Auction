@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}
+Home | PES Auction
+{% endblock %}
+
+{% block content %}
+
+<div class="text-center mt-5">
+
+    <h1 class="mb-4">
+        PES Player Auction
+    </h1>
+
+    {% if auction %}
+
+        <div class="card mx-auto shadow"
+             style="max-width:500px;">
+
+            <div class="card-body">
+
+                <h3>
+
+                    Current Tournament
+
+                </h3>
+
+                <h4 class="text-primary">
+
+                    {{ auction.name }}
+
+                </h4>
+
+                <p class="text-muted">
+
+                    Created :
+                    {{ auction.created_at|date:"d M Y H:i" }}
+
+                </p>
+
+                <div class="d-grid gap-2">
+
+                    <a href="{% url 'tournament_view' %}"
+                       class="btn btn-primary">
+
+                        View Tournament
+
+                    </a>
+
+                    <button
+                        class="btn btn-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteTournament">
+
+                        Delete Tournament
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="card mx-auto shadow"
+             style="max-width:500px;">
+
+            <div class="card-body">
+
+                <h3>
+
+                    No Tournament Available
+
+                </h3>
+
+                <p>
+
+                    Create a tournament to begin.
+
+                </p>
+
+                <a href="{% url 'tournament_create' %}"
+                   class="btn btn-success">
+
+                    Create Tournament
+
+                </a>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+{% if auction %}
+
+<div class="modal fade"
+     id="deleteTournament"
+     tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header bg-danger text-white">
+
+                <h5 class="modal-title">
+
+                    Delete Tournament
+
+                </h5>
+
+                <button
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                Delete
+
+                <strong>
+
+                    {{ auction.name }}
+
+                </strong>
+
+                ?
+
+                <br><br>
+
+                This will permanently delete
+
+                <ul>
+
+                    <li>Participants</li>
+
+                    <li>Players</li>
+
+                    <li>Auction Results</li>
+
+                </ul>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                    Cancel
+
+                </button>
+
+                <form method="post"
+                      action="{% url 'tournament_delete' %}">
+
+                    {% csrf_token %}
+
+                    <button
+                        class="btn btn-danger">
+
+                        Delete
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

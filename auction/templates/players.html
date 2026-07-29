@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}
+Players | PES Auction
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2 class="mb-0">
+        Players
+    </h2>
+
+    <a href="{% url 'player_create' %}"
+       class="btn btn-success">
+
+        + Add Player
+
+    </a>
+
+</div>
+
+<div class="card shadow">
+
+    <div class="card-body p-0">
+
+        <table class="table table-hover table-bordered align-middle mb-0">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th>Player</th>
+
+                    <th>Owner</th>
+
+                    <th class="text-center">
+                        Price
+                    </th>
+
+                    <th class="text-center">
+                        Update
+                    </th>
+
+                    <th class="text-center">
+                        Delete
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for player in players %}
+
+                <tr>
+
+                    <td>
+
+                        {{ player.name }}
+
+                    </td>
+
+                    <td>
+
+                        {% if player.owner %}
+
+                            {{ player.owner.name }}
+
+                        {% else %}
+
+                            -
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-center">
+
+                        {{ player.price }}
+
+                    </td>
+
+                    <td class="text-center">
+
+                        <a href="{% url 'player_update' player.id %}"
+                           class="btn btn-warning btn-sm">
+
+                            Update
+
+                        </a>
+
+                    </td>
+
+                    <td class="text-center">
+
+                        <button
+                            type="button"
+                            class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deletePlayer{{ player.id }}">
+
+                            Delete
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+                <!-- Delete Modal -->
+
+                <div class="modal fade"
+                     id="deletePlayer{{ player.id }}"
+                     tabindex="-1"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header bg-danger text-white">
+
+                                <h5 class="modal-title">
+
+                                    Delete Player
+
+                                </h5>
+
+                                <button
+                                    type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal">
+                                </button>
+
+                            </div>
+
+                            <div class="modal-body">
+
+                                Are you sure you want to delete
+
+                                <strong>
+
+                                    {{ player.name }}
+
+                                </strong>
+
+                                ?
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button
+                                    type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+
+                                    Cancel
+
+                                </button>
+
+                                <form method="post"
+                                      action="{% url 'player_delete' player.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-danger">
+
+                                        Delete
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5"
+                        class="text-center">
+
+                        No players found.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

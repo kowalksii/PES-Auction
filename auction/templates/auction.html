@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}
+Auction | PES Auction
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">
+    Player Auction
+</h2>
+
+{% include "includes/participant_coins.html" %}
+
+<div class="card shadow">
+
+    <div class="card-body p-0">
+
+        <table class="table table-bordered table-hover align-middle mb-0">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th width="40%">Player</th>
+                    <th width="30%">Participant</th>
+                    <th width="15%">Coins</th>
+                    <th width="15%">Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for player, form in player_forms %}
+
+                <tr>
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="player_id"
+                            value="{{ player.id }}">
+
+                        <td>
+
+                            <strong>{{ player.name }}</strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ form.owner }}
+
+                            {% if form.owner.errors %}
+                                <div class="text-danger small">
+                                    {{ form.owner.errors }}
+                                </div>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ form.price }}
+
+                            {% if form.price.errors %}
+                                <div class="text-danger small">
+                                    {{ form.price.errors }}
+                                </div>
+                            {% endif %}
+
+                            {% if form.non_field_errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if player.owner %}
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-warning w-100">
+
+                                    Update
+
+                                </button>
+
+                            {% else %}
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success w-100">
+
+                                    Save
+
+                                </button>
+
+                            {% endif %}
+
+                        </td>
+
+                    </form>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="4" class="text-center">
+
+                        No players available.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

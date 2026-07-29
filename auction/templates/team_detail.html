@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ participant.name }}
+{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">
+
+    {{ participant.name }}
+
+</h2>
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card text-center">
+
+            <div class="card-header">
+
+                Total Coins
+
+            </div>
+
+            <div class="card-body">
+
+                <h4>
+
+                    {{ participant.total_coins }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card text-center">
+
+            <div class="card-header">
+
+                Remaining Coins
+
+            </div>
+
+            <div class="card-body">
+
+                <h4>
+
+                    {{ participant.remaining_coins }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card text-center">
+
+            <div class="card-header">
+
+                Total Spent
+
+            </div>
+
+            <div class="card-body">
+
+                <h4>
+
+                    {{ total_spent }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow">
+
+    <div class="card-header bg-dark text-white">
+
+        Purchased Players
+
+    </div>
+
+    <div class="card-body p-0">
+
+        <table class="table table-bordered table-hover mb-0">
+
+            <thead>
+
+                <tr>
+
+                    <th>Player</th>
+                    <th>Purchase Price</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for player in players %}
+
+                <tr>
+
+                    <td>
+
+                        {{ player.name }}
+
+                    </td>
+
+                    <td>
+
+                        {{ player.price }}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="2" class="text-center">
+
+                        No players purchased.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
