@@ -331,7 +331,7 @@ def team_detail_pdf(request, participant_id):
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                 ("GRID", (0, 0), (-1, -1), 1, colors.black),
                 ("ALIGN", (1, 1), (-1, -1), "CENTER"),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.lightgrey),
                 ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
             ]
         )
