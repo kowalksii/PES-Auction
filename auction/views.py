@@ -5,6 +5,13 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.db import transaction
 from django.db.models import Case, IntegerField, Value, When, Q
 
+from django.http import HttpResponse
+
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (SimpleDocTemplate, Table,TableStyle,Paragraph,Spacer,)
+
 
 from .models import Participant, Player, Auction
 from .forms import LoginForm, PlayerAuctionForm, ParticipantForm, PlayerForm, AuctionForm
@@ -202,11 +209,13 @@ def team_detail(request, participant_id):
         player.price
         for player in players
     )
+    total_players = players.count()
 
     context = {
         "participant": participant,
         "players": players,
         "total_spent": total_spent,
+        "total_players": total_players,
         "dashboard": True,
     }
 
@@ -215,6 +224,141 @@ def team_detail(request, participant_id):
         "team_detail.html",
         context,
     )
+
+@login_required
+def team_detail_pdf(request, participant_id):
+
+    participant = get_object_or_404(
+        Participant,
+        pk=participant_id,
+    )
+
+    players = participant.players.order_by("name")
+
+    total_spent = sum(player.price for player in players)
+
+    total_players = players.count()
+
+    filename = (
+        f"{participant.name.replace(' ', '_')}_Team_Details.pdf"
+    )
+
+    response = HttpResponse(
+        content_type="application/pdf"
+    )
+
+    response["Content-Disposition"] = (
+        f'attachment; filename="{filename}"'
+    )
+
+    document = SimpleDocTemplate(
+        response,
+        pagesize=(8.27 * inch, 11.69 * inch),
+    )
+
+    styles = getSampleStyleSheet()
+
+    elements = []
+
+    elements.append(
+        Paragraph(
+            "<b>PES Auction - Team Details</b>",
+            styles["Title"],
+        )
+    )
+
+    elements.append(Spacer(1, 0.30 * inch))
+
+    elements.append(
+        Paragraph(
+            f"<b>Participant:</b> {participant.name}",
+            styles["Normal"],
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Total Coins:</b> {participant.total_coins}",
+            styles["Normal"],
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Remaining Coins:</b> {participant.remaining_coins}",
+            styles["Normal"],
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Coins Spent:</b> {total_spent}",
+            styles["Normal"],
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Total Players Purchased:</b> {total_players}",
+            styles["Normal"],
+        )
+    )
+
+    elements.append(Spacer(1, 0.30 * inch))
+
+    data = [
+        ["Player Name", "Purchase Price"]
+    ]
+
+    for player in players:
+        data.append(
+            [
+                player.name,
+                str(player.price),
+            ]
+        )
+
+    table = Table(
+        data,
+        colWidths=[4.8 * inch, 1.6 * inch],
+    )
+
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("ALIGN", (1, 1), (-1, -1), "CENTER"),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 10),
+            ]
+        )
+    )
+
+    elements.append(table)
+
+    elements.append(Spacer(1, 0.30 * inch))
+
+    elements.append(
+        Paragraph(
+            f"<b>Total Players:</b> {total_players}",
+            styles["Heading3"],
+        )
+    )
+
+    elements.append(
+        Paragraph(
+            f"<b>Total Coins Spent:</b> {total_spent}",
+            styles["Heading3"],
+        )
+    )
+
+    document.build(elements)
+
+    return response
+
 
 #--------------- PARTICIPANT ------------------------------
 

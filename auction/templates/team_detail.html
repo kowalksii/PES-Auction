@@ -6,15 +6,25 @@
 
 {% block content %}
 
-<h2 class="mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
 
-    {{ participant.name }}
+    <h2>
 
-</h2>
+        {{ participant.name }}
+
+    </h2>
+
+    <a href="{% url 'team_detail_pdf' participant.id %}" class="btn btn-danger">
+
+        Download PDF
+
+    </a>
+
+</div>
 
 <div class="row mb-4">
 
-    <div class="col-md-4">
+    <div class="col-md-3">
 
         <div class="card text-center">
 
@@ -38,7 +48,7 @@
 
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
 
         <div class="card text-center">
 
@@ -62,7 +72,7 @@
 
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
 
         <div class="card text-center">
 
@@ -77,6 +87,30 @@
                 <h4>
 
                     {{ total_spent }}
+
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3">
+
+        <div class="card text-center">
+
+            <div class="card-header">
+
+                Players Purchased
+
+            </div>
+
+            <div class="card-body">
+
+                <h4>
+
+                    {{ total_players }}
 
                 </h4>
 
