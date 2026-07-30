@@ -3,7 +3,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, get_object_or_404
 from django.db import transaction
-from django.db.models import Case, IntegerField, Value, When
+from django.db.models import Case, IntegerField, Value, When, Q
+
 
 from .models import Participant, Player, Auction
 from .forms import LoginForm, PlayerAuctionForm, ParticipantForm, PlayerForm, AuctionForm
@@ -48,18 +49,29 @@ def logout_view(request):
 
 @login_required
 def auction(request):
+    search = request.GET.get("search", "").strip()
+
     participants = Participant.objects.order_by("name")
-    players = (
-    Player.objects.select_related("owner")
-    .annotate(
-        sold=Case(
-            When(owner__isnull=True, then=Value(0)),
-            default=Value(1),
-            output_field=IntegerField(),
+
+    players = Player.objects.select_related("owner")
+
+    if search:
+        players = players.filter(
+            Q(name__icontains=search) |
+            Q(owner__name__icontains=search)
         )
+
+    players = (
+        players
+        .annotate(
+            sold=Case(
+                When(owner__isnull=True, then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("sold", "name")
     )
-    .order_by("sold", "name")
-)
 
     if request.method == "POST":
 
@@ -139,6 +151,7 @@ def auction(request):
         "participants": participants,
         "player_forms": player_forms,
         "dashboard": True,
+        "search": search,
     }
 
     return render(
@@ -149,10 +162,21 @@ def auction(request):
 
 @login_required
 def summary(request):
-    participants = Participant.objects.order_by("name")
+
+    search = request.GET.get("search", "").strip()
+
+    participants = Participant.objects.all()
+
+    if search:
+        participants = participants.filter(
+            name__icontains=search
+        )
+
+    participants = participants.order_by("name")
 
     context = {
         "participants": participants,
+        "search": search,
         "dashboard": True,
     }
 
@@ -161,7 +185,6 @@ def summary(request):
         "summary.html",
         context,
     )
-
 
 @login_required
 def team_detail(request, participant_id):
@@ -197,10 +220,21 @@ def team_detail(request, participant_id):
 
 @login_required
 def participants(request):
-    participants = Participant.objects.order_by("name")
+
+    search = request.GET.get("search", "").strip()
+
+    participants = Participant.objects.all()
+
+    if search:
+        participants = participants.filter(
+            name__icontains=search
+        )
+
+    participants = participants.order_by("name")
 
     context = {
         "participants": participants,
+        "search": search,
         "dashboard": True,
     }
 
@@ -367,10 +401,21 @@ def participant_delete(request, participant_id):
 
 @login_required
 def players(request):
-    players = Player.objects.select_related("owner").order_by("name")
+
+    search = request.GET.get("search", "").strip()
+
+    players = Player.objects.select_related("owner")
+
+    if search:
+        players = players.filter(
+            name__icontains=search
+        )
+
+    players = players.order_by("name")
 
     context = {
         "players": players,
+        "search": search,
         "dashboard": True,
     }
 
@@ -379,7 +424,6 @@ def players(request):
         "players.html",
         context,
     )
-
 
 @login_required
 def player_create(request):

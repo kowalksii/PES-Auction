@@ -12,6 +12,41 @@ Auction | PES Auction
 
 {% include "includes/participant_coins.html" %}
 
+<form method="get" class="mb-4">
+
+    <div class="input-group">
+
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search player or participant..."
+            value="{{ search }}">
+
+        <button
+            type="submit"
+            class="btn btn-primary">
+
+            Search
+
+        </button>
+
+        {% if search %}
+
+        <a
+            href="{% url 'auction' %}"
+            class="btn btn-outline-secondary">
+
+            Clear
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</form>
+
 <div class="card shadow">
 
     <div class="card-body p-0">
