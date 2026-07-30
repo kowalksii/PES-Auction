@@ -8,6 +8,7 @@ urlpatterns = [
     path("auction/",views.auction, name="auction"),
     path("summary/", views.summary, name="summary"),
     path("team/<int:participant_id>/", views.team_detail, name="team_detail"),
+    path("team/<int:participant_id>/pdf/",views.team_detail_pdf, name="team_detail_pdf"),
 
     path("participants/",views.participants, name="participants"),
     path("participant/add/", views.participant_create, name="participant_create"),

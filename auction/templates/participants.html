@@ -21,6 +21,41 @@ Participants | PES Auction
 
 </div>
 
+<form method="get" class="mb-4">
+
+    <div class="input-group">
+
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search participant..."
+            value="{{ search }}">
+
+        <button
+            class="btn btn-primary"
+            type="submit">
+
+            Search
+
+        </button>
+
+        {% if search %}
+
+        <a
+            href="{% url 'participants' %}"
+            class="btn btn-outline-secondary">
+
+            Clear
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</form>
+
 <div class="card shadow">
 
     <div class="card-body p-0">
