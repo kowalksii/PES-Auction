@@ -326,7 +326,7 @@ def team_detail_pdf(request, participant_id):
     table.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.gray),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                 ("GRID", (0, 0), (-1, -1), 1, colors.black),
